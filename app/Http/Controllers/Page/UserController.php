@@ -96,6 +96,8 @@ class UserController extends Controller
 			DB::table('biodata')->insert([
 				'id_user'=>$data->id,
 				'id_cabang'=>$request->id_cabang,
+				'nama_lengkap' => $request->name,
+				'alamat'=>$request->alamat,
 				'ponsel'=>$request->ponsel
 			]);
 			DB::commit();
@@ -260,6 +262,7 @@ class UserController extends Controller
 			DB::table('biodata')->insert([
 				'id_user'=>$data->id,
 				'id_cabang'=>$request->id_cabang,
+				'nama_lengkap' => $request->name,
 				'nik'=>$request->nik,
 				'tgl_lahir'=>$request->tgl_lahir,
 				'tempat_lahir'=>$request->tempat_lahir,

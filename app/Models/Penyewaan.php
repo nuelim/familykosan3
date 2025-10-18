@@ -119,8 +119,8 @@ class Penyewaan extends Model
 			\DB::RAW('kamar.harga_kamar as harga_kamar'),
 			\DB::RAW('penyewaan.tanggal_penyewaan as tanggal_penyewaan'),
 			\DB::RAW('penyewaan.tanggal_selesai as tanggal_selesai'),
-			\DB::RAW('COUNT(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN 1 END END) AS jumlah_tagihan'),
-			\DB::RAW('SUM(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS total_tagihan')
+			\DB::RAW('COUNT(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN 1 END END) AS jumlah_tagihan'),
+			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS total_tagihan')
 		)->groupBy('penyewaan.kode_penyewaan','users.name','kamar.nomor_kamar','cabang.nama_cabang','kamar.harga_kamar','penyewaan.tanggal_penyewaan','penyewaan.id_penyewaan','penyewaan.tanggal_selesai','penyewaan.catatan_penyewaan');
 		$data = $data->orderBy('penyewaan.tanggal_penyewaan','DESC')
 		->get();
@@ -404,9 +404,8 @@ class Penyewaan extends Model
 			\DB::RAW('penyewaan.rentang_bayar as rentang_bayar'),
 			\DB::raw('DATEDIFF(penyewaan.tanggal_selesai, CURDATE()) as hari_tersisa'),
 			\DB::RAW('(SELECT COUNT(DISTINCT kamar_fasilitas.id_fasilitas) FROM kamar_fasilitas WHERE kamar_fasilitas.id_kamar = kamar.id_kamar) as jumlah_fasilitas'),
-			\DB::RAW('SUM(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_belum_bayar'),
-			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NOT NULL THEN 
-				CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_sudah_bayar'),
+			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_belum_bayar'),
+			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NOT NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_sudah_bayar'),
 			\DB::RAW('SUM(CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END) as total_tagihan')
 		)->groupBy('penyewaan.rentang_bayar','penyewaan.kode_penyewaan','users.name','kamar.nomor_kamar','cabang.nama_cabang','kamar.harga_kamar','penyewaan.tanggal_penyewaan','penyewaan.id_penyewaan','users.email','biodata.ponsel','biodata.no_darurat','biodata.alamat','kamar.keterangan_kamar','kamar.jenis_kamar','kamar.id_kamar','penyewaan.tanggal_selesai','operator.ponsel','penyewaan.catatan_penyewaan')
 		->where('penyewaan.status_penyewaan','!=','I')
@@ -416,19 +415,19 @@ class Penyewaan extends Model
 		->get();
 		$result = Penyewaan::join('pembayaran','pembayaran.id_penyewaan','=','penyewaan.id_penyewaan')
 		->join('kamar','kamar.id_kamar','=','penyewaan.id_kamar')
-		->leftJoin('bayar','bayar.id_bayar','=','pembayaran.id_bayar')
+		->leftJoin('bayar','bayar.tanggal_pembayaran','=','pembayaran.tanggal_pembayaran')
 		->where('penyewaan.status_penyewaan','!=','I')
 		->where('penyewaan.kode_penyewaan',$kode_penyewaan)
 		->where('penyewaan.id_penyewaan',$id_penyewaan);
 		$tagihan_belum_bayar = clone $result;
-		$tagihan_belum_bayar = $tagihan_belum_bayar->where('pembayaran.id_bayar',NULL)
+		$tagihan_belum_bayar = $tagihan_belum_bayar->where('pembayaran.tanggal_pembayaran',NULL)
 		->where('pembayaran.jenis_pembayaran','kos')
 		// ->orderBy('pembayaran.bulan_pembayaran','ASC')
 		->orderBy('pembayaran.tahun_pembayaran','ASC')
 		->get();
 		$tagihan_sudah_bayar = clone $result;
 		$tagihan_sudah_bayar = $tagihan_sudah_bayar->select(
-			\DB::RAW('bayar.id_bayar as id_bayar'),
+			\DB::RAW('bayar.tanggal_pembayaran as tanggal_pembayaran'),
 			\DB::RAW('bayar.kode_bayar as kode_bayar'),
 			\DB::RAW('bayar.tipe_bayar as tipe_bayar'),
 			\DB::RAW('bayar.tanggal_bayar as tanggal_bayar'),
@@ -436,15 +435,15 @@ class Penyewaan extends Model
 			\DB::RAW('bayar.bukti_bayar as bukti_bayar'),
 			\DB::RAW('bayar.keterangan_bayar as keterangan_bayar')
 		)
-		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.id_bayar')
+		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.tanggal_pembayaran')
 		->where('bayar.status_bayar','Sudah Bayar')
 		->where('pembayaran.jenis_pembayaran','kos')
-		->where('pembayaran.id_bayar','!=',NULL)
+		->where('pembayaran.tanggal_pembayaran','!=',NULL)
 		->orderBy('bayar.tanggal_bayar','DESC')
 		->get();
 		$pembayaran_belum_dikonfirmasi = clone $result;
 		$pembayaran_belum_dikonfirmasi = $pembayaran_belum_dikonfirmasi->select(
-			\DB::RAW('bayar.id_bayar as id_bayar'),
+			\DB::RAW('bayar.tanggal_pembayaran as tanggal_pembayaran'),
 			\DB::RAW('bayar.kode_bayar as kode_bayar'),
 			\DB::RAW('bayar.tipe_bayar as tipe_bayar'),
 			\DB::RAW('bayar.tanggal_bayar as tanggal_bayar'),
@@ -452,16 +451,16 @@ class Penyewaan extends Model
 			\DB::RAW('bayar.bukti_bayar as bukti_bayar'),
 			\DB::RAW('bayar.keterangan_bayar as keterangan_bayar')
 		)
-		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.id_bayar')
+		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.tanggal_pembayaran')
 		->where('bayar.status_bayar','Sedang di cek')
 		->where('pembayaran.jenis_pembayaran','kos')
-		->where('pembayaran.id_bayar','!=',NULL)
+		->where('pembayaran.tanggal_pembayaran','!=',NULL)
 		->orderBy('bayar.tanggal_bayar','DESC')
 		->get();
 		$pembayaran_lainnya = clone $result;
 		$pembayaran_lainnya = $pembayaran_lainnya->where('bayar.status_bayar','Sudah Bayar')
 		->where('pembayaran.jenis_pembayaran','lain-lain')
-		->where('pembayaran.id_bayar','!=',NULL)
+		->where('pembayaran.tanggal_pembayaran','!=',NULL)
 		->orderBy('bayar.tanggal_bayar','DESC')
 		->get();
 		$reminder = DB::table('reminder')->limit('1')->get();
@@ -478,7 +477,7 @@ class Penyewaan extends Model
 			\DB::RAW('penyewaan.kode_penyewaan as kode_penyewaan'),
 			\DB::RAW('penyewaan.tenggat as tenggat'),
 			\DB::RAW('penyewaan.id_penyewaan as id_penyewaan'),
-			\DB::RAW('SUM(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_belum_bayar'),
+			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_belum_bayar'),
 			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NOT NULL THEN 
 				CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_sudah_bayar')
 		)
@@ -516,7 +515,7 @@ class Penyewaan extends Model
 			\DB::RAW('penyewaan.tanggal_penyewaan as tanggal_penyewaan'),
 			\DB::RAW('penyewaan.tenggat as tenggat'),
 			\DB::RAW('(SELECT COUNT(DISTINCT kamar_fasilitas.id_fasilitas) FROM kamar_fasilitas WHERE kamar_fasilitas.id_kamar = kamar.id_kamar) as jumlah_fasilitas'),
-			\DB::RAW('SUM(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_belum_bayar'),
+			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_belum_bayar'),
 			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NOT NULL THEN 
 				CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS tagihan_sudah_bayar'),
 		)->groupBy('penyewaan.kode_penyewaan','users.name','kamar.nomor_kamar','cabang.nama_cabang','kamar.harga_kamar','penyewaan.tanggal_penyewaan','penyewaan.id_penyewaan','users.email','biodata.ponsel','biodata.no_darurat','biodata.alamat','kamar.keterangan_kamar','kamar.jenis_kamar','kamar.id_kamar','penyewaan.tenggat','penyewaan.catatan_penyewaan')
@@ -529,21 +528,21 @@ class Penyewaan extends Model
 		->get();
 		$result = Penyewaan::join('pembayaran','pembayaran.id_penyewaan','=','penyewaan.id_penyewaan')
 		->join('kamar','kamar.id_kamar','=','penyewaan.id_kamar')
-		->leftJoin('bayar','bayar.id_bayar','=','pembayaran.id_bayar')
+		->leftJoin('bayar','bayar.tanggal_pembayaran','=','pembayaran.tanggal_pembayaran')
 		->where('penyewaan.id_user',Auth::user()->id)
 		->where('penyewaan.kode_penyewaan',$kode_penyewaan)
 		->where('penyewaan.status_penyewaan','!=','I')
 		// ->where('penyewaan.status_penyewaan','A')
 		->where('penyewaan.id_penyewaan',$id_penyewaan);
 		$tagihan_belum_bayar = clone $result;
-		$tagihan_belum_bayar = $tagihan_belum_bayar->where('pembayaran.id_bayar',NULL)
+		$tagihan_belum_bayar = $tagihan_belum_bayar->where('pembayaran.tanggal_pembayaran',NULL)
 		->where('pembayaran.jenis_pembayaran','kos')
 		// ->orderBy('pembayaran.bulan_pembayaran','ASC')
 		->orderBy('pembayaran.tahun_pembayaran','ASC')
 		->get();
 		$tagihan_sudah_bayar = clone $result;
 		$tagihan_sudah_bayar = $tagihan_sudah_bayar->select(
-			\DB::RAW('bayar.id_bayar as id_bayar'),
+			\DB::RAW('bayar.tanggal_pembayaran as tanggal_pembayaran'),
 			\DB::RAW('bayar.kode_bayar as kode_bayar'),
 			\DB::RAW('bayar.tipe_bayar as tipe_bayar'),
 			\DB::RAW('bayar.tanggal_bayar as tanggal_bayar'),
@@ -551,16 +550,16 @@ class Penyewaan extends Model
 			\DB::RAW('bayar.bukti_bayar as bukti_bayar'),
 			\DB::RAW('bayar.keterangan_bayar as keterangan_bayar')
 		)
-		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.id_bayar')
+		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.tanggal_pembayaran')
 		->where('bayar.status_bayar','Sudah Bayar')
 		->where('pembayaran.jenis_pembayaran','kos')
-		->where('pembayaran.id_bayar','!=',NULL)
+		->where('pembayaran.tanggal_pembayaran','!=',NULL)
 		->orderBy('bayar.tanggal_bayar','DESC')
 		->get();
 		$pembayaran_belum_dikonfirmasi = clone $result;
 		$pembayaran_belum_dikonfirmasi = $pembayaran_belum_dikonfirmasi
 		->select(
-			\DB::RAW('bayar.id_bayar as id_bayar'),
+			\DB::RAW('bayar.tanggal_pembayaran as tanggal_pembayaran'),
 			\DB::RAW('bayar.kode_bayar as kode_bayar'),
 			\DB::RAW('bayar.tipe_bayar as tipe_bayar'),
 			\DB::RAW('bayar.tanggal_bayar as tanggal_bayar'),
@@ -568,10 +567,10 @@ class Penyewaan extends Model
 			\DB::RAW('bayar.bukti_bayar as bukti_bayar'),
 			\DB::RAW('bayar.keterangan_bayar as keterangan_bayar')
 		)
-		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.id_bayar')
+		->groupBy('bayar.kode_bayar','bayar.tipe_bayar','bayar.tanggal_bayar','bayar.bukti_bayar','bayar.keterangan_bayar','bayar.tanggal_pembayaran')
 		->where('bayar.status_bayar','Sedang di cek')
 		->where('pembayaran.jenis_pembayaran','kos')
-		->where('pembayaran.id_bayar','!=',NULL)
+		->where('pembayaran.tanggal_pembayaran','!=',NULL)
 		->orderBy('bayar.tanggal_bayar','DESC')
 		->get();
 		return ['data'=>$data,'tagihan_belum_bayar'=>$tagihan_belum_bayar,'tagihan_sudah_bayar'=>$tagihan_sudah_bayar,'pembayaran_belum_dikonfirmasi'=>$pembayaran_belum_dikonfirmasi];
@@ -602,8 +601,8 @@ class Penyewaan extends Model
 			\DB::RAW('penyewaan.tanggal_selesai as tanggal_selesai'),
 			\DB::RAW('penyewaan.status_penyewaan as status_penyewaan'),
 			\DB::RAW('penyewaan.catatan_penyewaan as catatan_penyewaan'),
-			\DB::RAW('COUNT(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN 1 END END) AS jumlah_tagihan'),
-			\DB::RAW('SUM(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS total_tagihan')
+			\DB::RAW('COUNT(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN 1 END END) AS jumlah_tagihan'),
+			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS total_tagihan')
 		)->groupBy('penyewaan.kode_penyewaan','users.name','kamar.nomor_kamar','cabang.nama_cabang','kamar.harga_kamar','penyewaan.tanggal_penyewaan','penyewaan.id_penyewaan','penyewaan.status_penyewaan','penyewaan.catatan_penyewaan','penyewaan.tanggal_selesai')
 		->where('penyewaan.status_penyewaan','A');
 		$data = $data->orderBy('penyewaan.tanggal_penyewaan','DESC')
@@ -619,7 +618,7 @@ class Penyewaan extends Model
 			\DB::RAW('penghuni.email as email')
 		)
 		->groupBy('penghuni.email')
-		->where('pembayaran.id_bayar',NULL)
+		->where('pembayaran.tanggal_pembayaran',NULL)
 		->where('pembayaran.tanggal_pembayaran',NULL)
 		->where('pembayaran.id_penyewaan',$request->id_penyewaan)
 		->first();
@@ -684,11 +683,11 @@ class Penyewaan extends Model
 			\DB::RAW('penyewaan.tanggal_penyewaan as tanggal_penyewaan'),
 			\DB::RAW('penyewaan.tanggal_selesai as tanggal_selesai'),
 			\DB::raw('DATEDIFF(penyewaan.tanggal_selesai, CURDATE()) as hari_tersisa'),
-			\DB::RAW('COUNT(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN 1 END END) AS jumlah_tagihan'),
-			\DB::RAW('SUM(CASE WHEN pembayaran.id_bayar IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS total_tagihan')
+			\DB::RAW('COUNT(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN 1 END END) AS jumlah_tagihan'),
+			\DB::RAW('SUM(CASE WHEN pembayaran.tanggal_pembayaran IS NULL THEN CASE WHEN pembayaran.jenis_pembayaran = "kos" THEN pembayaran.harga_pembayaran ELSE 0 END ELSE 0 END) AS total_tagihan')
 		)->groupBy('penyewaan.kode_penyewaan','users.name','kamar.nomor_kamar','cabang.nama_cabang','kamar.harga_kamar','penyewaan.tanggal_penyewaan','penyewaan.id_penyewaan','penyewaan.tanggal_selesai','operator.ponsel')
 		->whereDate('penyewaan.tanggal_selesai', '<=', Carbon::now()->addDays(30))
-		->where('pembayaran.id_bayar', NULL);
+		->where('pembayaran.tanggal_pembayaran', NULL);
 		$data = $data->orderBy('penyewaan.tanggal_selesai','ASC')
 		->get();
 		return $data;

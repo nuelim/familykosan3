@@ -104,14 +104,14 @@ class User extends Authenticatable
                     'status' => 'true',
                     'title' => 'Login Berhasil',
                     'message' => 'Login berhasil, selamat beraktivitas !!',
-                    'url' => route('index.dashboard'),
+                    'url' => route('home'),
                 ]);
             } elseif (Auth::user()->level == 'Penghuni') {
                 return response()->json([
                     'status' => 'true',
                     'title' => 'Login Berhasil',
                     'message' => 'Login berhasil, selamat beraktivitas !!',
-                    'url' => route('penghuni.dashboard'),
+                    'url' => route('home'),
                 ]);
             } elseif (Auth::user()->level == 'Operator') {
                 return response()->json([

@@ -104,6 +104,15 @@
                 </div>
               </div>
               <div class="col-lg-6 mb-2">
+                <label class="col-form-label">Nama Kamar <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <input type="text" id="nama_kamar" autocomplete="off" name="nama_kamar" class="form-control" placeholder="Nama Kamar ..."/>
+                  <span class="invalid-feedback" role="alert" id="nama_kamarError">
+                    <strong></strong>
+                  </span>
+                </div>
+              </div>
+              <div class="col-lg-6 mb-2">
                 <label class="col-form-label">Nomor Kamar <span class="text-danger">*</span></label>
                 <div class="input-group">
                   <input type="text" id="nomor_kamar" autocomplete="off" name="nomor_kamar" class="form-control" placeholder="Nomor Kamar ..."/>

@@ -97,7 +97,9 @@ class KamarController extends Controller
 
 			$data = New Kamar();
 			$data -> id_cabang = $request->id_cabang;
+			$data -> nama_kamar = $request->nama_kamar;
 			$data -> nomor_kamar = $request->nomor_kamar;
+			$data -> jenis_kamar = $request->jenis_kamar;
 			$data -> harga_kamar = $harga_kamar;
 			$data -> jenis_kamar = $request->jenis_kamar;
 			$data -> keterangan_kamar = $request->keterangan_kamar;
@@ -213,7 +215,9 @@ class KamarController extends Controller
 
 			$data = Kamar::where('id_kamar',$request->id_kamar)->first();
 			$data -> id_cabang = $request->id_cabang;
+			$data -> nama_kamar = $request->nama_kamar;
 			$data -> nomor_kamar = $request->nomor_kamar;
+			$data -> jenis_kamar = $request->jenis_kamar;
 			$data -> harga_kamar = $harga_kamar;
 			$data -> jenis_kamar = $request->jenis_kamar;
 			$data -> keterangan_kamar = $request->keterangan_kamar;

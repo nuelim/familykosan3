@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Gion Kos | @yield('title')</title>
+    <title>Family Kos | @yield('title')</title>
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
     <meta content="" name="description">
@@ -169,7 +169,7 @@ select[readonly].select2-hidden-accessible + .select2-container .select2-selecti
     <div class="row align-items-center py-1 px-xl-5 bg-light menu_navbar navbar_desktop">
         <div class="col-lg-4 d-none d-lg-block">
             <a href=" {{route('home')}} " class="text-decoration-none">
-                <h1 class="m-0 display-5 font-weight-semi-bold"><span class="text-primary font-weight-bold">GION </span>KOST</h1>
+                <h1 class="m-0 display-5 font-weight-semi-bold"><span class="text-primary font-weight-bold">FAMILY </span>KOST</h1>
                 {!! $label_cabang ? '<strong style="color: #000;"><i class="fa fa-map-marker-alt"></i> ' . $label_cabang->nama_cabang . '</strong>' : '' !!}
             </a>
         </div>
@@ -221,7 +221,7 @@ select[readonly].select2-hidden-accessible + .select2-container .select2-selecti
        <div class="col-lg-12">
         <nav class="navbar navbar-expand-lg bg-light navbar-light py-2 py-lg-0 px-0">
             <a href=" {{route('home')}} " class="text-decoration-none d-block d-lg-none">
-                <h1 class="m-0 display-5 font-weight-semi-bold"><span class="text-primary font-weight-bold">GION</span> KOST</h1>
+                <h1 class="m-0 display-5 font-weight-semi-bold"><span class="text-primary font-weight-bold">FAMILY</span> KOST</h1>
                 {!! $label_cabang ? '<strong style="color: #000;"><i class="fa fa-map-marker-alt"></i> ' . $label_cabang->nama_cabang . '</strong>' : '' !!}
             </a>
             <div class="input-group navbar-toggler" style="max-width: 52%;border: 0px;margin: 0;padding: 0;" id="search_mobile">
@@ -230,10 +230,12 @@ select[readonly].select2-hidden-accessible + .select2-container .select2-selecti
               </div>
               <input type="search" class="form-control popup-trigger" placeholder="Cari Kamar sesuai dengan keperluan anda ....">
           </div>
-          <div class="collapse navbar-collapse justify-content-between" id="navbarCollapse">
-            <div class="navbar-nav mr-auto py-0">
-                <a href=" {{route('home')}} " class="nav-item nav-link" id="beranda">Beranda</a>
-                <a href="{{route('home')}}#list_kamar" class="nav-item nav-link" id="kamar">List Kamar</a>
+          <div class=" justify-content-between" id="navbarCollapse">
+            <div class="navbar-nav mx-auto py-0">
+                <a href="#beranda" class="nav-item nav-link scroll-link">BERANDA</a>
+                <a href="#daftar-kamar" class="nav-item nav-link scroll-link">LIST KAMAR</a>
+                <a href="#cabang-kos" class="nav-item nav-link scroll-link">CABANG KOS</a>
+                
             </div>
             <div class="navbar-nav ml-auto py-0">
                 @if(Auth::user() && Auth::user()->level == 'Penghuni')
@@ -259,7 +261,7 @@ select[readonly].select2-hidden-accessible + .select2-container .select2-selecti
     <div class="row px-xl-5">
         <div class="col-lg-5 col-md-12 mb-5 pr-3 pr-xl-5">
             <a href="" class="text-decoration-none">
-                <h1 class="mb-4 display-5 font-weight-semi-bold"><span class="text-primary font-weight-bold">GION</span> KOST</h1>
+                <h1 class="mb-4 display-5 font-weight-semi-bold"><span class="text-primary font-weight-bold">FAMILY</span> KOST</h1>
             </a>
             <p>Aplikasi ini dirancang untuk mempermudah penyewaan kos, dengan fitur pencarian kos berdasarkan lokasi, harga, dan fasilitas yang sesuai kebutuhan Anda.</p>
             <p class="mb-2"><i class="fa fa-map-marker-alt text-primary mr-3"></i>Jl. Jatisari No.26a, RT.01/RW.06, Legi, Pepelegi, Kec. Waru, Kabupaten Sidoarjo, Jawa Timur 61256</p>
@@ -269,7 +271,7 @@ select[readonly].select2-hidden-accessible + .select2-container .select2-selecti
         <div class="col-lg-7 col-md-12">
             <div class="row">
                 <div class="col-md-6 mb-5">
-                    <h5 class="font-weight-bold text-dark mb-4">Cabang Gion Kos</h5>
+                    <h5 class="font-weight-bold text-dark mb-4">Cabang Family Kos</h5>
                     <div class="d-flex flex-column justify-content-start">
                         @foreach($cabang as $cbg)
                         <a class="text-dark mb-2" href="{{$cbg->link_cabang}}"><i class="fa fa-angle-right mr-2"></i>{{$cbg->nama_cabang}}</a>
@@ -292,9 +294,9 @@ select[readonly].select2-hidden-accessible + .select2-container .select2-selecti
     <div class="row border-top border-light mx-xl-5 py-4">
         <div class="col-md-12 px-xl-0">
             <p class="mb-md-0 text-center text-md-left text-dark">
-                &copy; <a class="text-dark font-weight-semi-bold" href="javascript:void(0)">Gion Kost</a>. All Rights Reserved. Designed
+                &copy; <a class="text-dark font-weight-semi-bold" href="javascript:void(0)">Family Kost</a>. All Rights Reserved. Designed
                 by
-                <a class="text-dark font-weight-semi-bold" href=" {route('home')} ">GION KOSAN</a>
+                <a class="text-dark font-weight-semi-bold" href=" {route('home')} ">FAMILY KOSAN</a>
             </p>
         </div>
     </div>
@@ -351,9 +353,11 @@ select[readonly].select2-hidden-accessible + .select2-container .select2-selecti
 </script>
 <script type="text/javascript">
  $(document).ready(function() {
+    @guest
     setInterval(function(){
       cek_tenggat()
   }, 3000);   
+  @endguest
 })
  function cek_tenggat() {
     $.get("{{ route('hapus_tenggat') }}", {}, function(response, status) {

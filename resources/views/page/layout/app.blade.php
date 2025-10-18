@@ -11,7 +11,7 @@ data-theme="theme-default">
   content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}">
 
-  <title>@yield('title') | Gion Kos</title>
+  <title>@yield('title') | Family Kos</title>
 
   <meta name="description" content="" />
 
@@ -344,7 +344,7 @@ data-theme="theme-default">
                             <div class="col-12">
                               <div class="form-group">
                                 <label>Pesan <span class="text-danger">*</span></label>
-                                <textarea class="form-control" rows="25" name="pesan_reminder" id="pesan_reminder">{{$reminder->pesan_reminder}}</textarea>
+                                <textarea class="form-control" rows="25" name="pesan_reminder" id="pesan_reminder">{{ $reminder->pesan_reminder ?? '' }}</textarea>
                                 <span class="invalid-feedback" role="alert" id="pesan_reminderError">
                                   <strong></strong>
                                 </span>
@@ -654,20 +654,7 @@ data-theme="theme-default">
     });
   </script>
   @endif
-  <script type="text/javascript">
-   $(document).ready(function() {
-    setInterval(function(){
-      cek_tenggat()
-    }, 3000);   
-  })
-   function cek_tenggat() {
-    $.get("{{ route('hapus_tenggat') }}", {}, function(response, status) {
-      if (response.data.length > 0) {
-        document.location.href = response.location;
-      }
-    });
-  }
-</script>
+  
 <!-- <script type="text/javascript">
   document.addEventListener('keydown', function(event) {
     if (event.ctrlKey && (event.key === 'u' || event.key === 'U')) {

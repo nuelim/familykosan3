@@ -62,9 +62,7 @@ class CabangController extends Controller
 		$request->validate($validateRules, $validateMessage);
 		try {
 			DB::beginTransaction();
-			$karakter = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-			$shuffle  = substr(str_shuffle($karakter), 0, 8);
-			$kode_cabang = Crypt::encrypt($request->nama_cabang.$shuffle);
+			$kode_cabang = 'CBG-' . strtoupper(uniqid());
 
 			$data = New Cabang();
 			$data -> nama_cabang = $request->nama_cabang;
@@ -118,9 +116,7 @@ class CabangController extends Controller
 		$request->validate($validateRules, $validateMessage);
 		try {
 			DB::beginTransaction();
-			$karakter = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-			$shuffle  = substr(str_shuffle($karakter), 0, 8);
-			$kode_cabang = Crypt::encrypt($request->nama_cabang.$shuffle);
+			$kode_cabang = 'CBG-' . strtoupper(uniqid());
 			
 			$data = Cabang::where('id_cabang',$request->id_cabang)->first();
 			$data -> nama_cabang = $request->nama_cabang;

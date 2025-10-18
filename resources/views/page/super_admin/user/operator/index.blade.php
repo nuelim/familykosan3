@@ -124,6 +124,15 @@
                 </span>
               </div>
             </div>
+            <div class="col-lg-6 mb-2">
+                  <div class="form-group">
+                    <label class="col-form-label">Alamat <span class="text-danger">*</span></label>
+                    <input class="form-control input_view" autocomplete="off" rows="4" id="alamat" name="alamat">
+                    <span class="invalid-feedback" role="alert" id="alamatError">
+                      <strong></strong>
+                    </span>
+              </div>
+            </div>
             <div class="col-lg-12 mb-2">
               <div class="form-group">
                 <label class="col-form-label">Status <span class="text-danger">*</span></label>

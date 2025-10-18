@@ -10,7 +10,7 @@ dir="ltr">
   name="viewport"
   content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-  <title>GION KOS | AUTH LOGIN</title>
+  <title>FAMILY KOS | AUTH LOGIN</title>
 
   <meta name="description" content="" />
 
@@ -74,11 +74,11 @@ dir="ltr">
             <!-- Logo -->
             <div class="app-brand justify-content-center">
               <a href="" class="app-brand-link gap-2">
-                <span class="app-brand-text demo text-body fw-bold" style="text-transform: uppercase;">GION Kos</span>
+                <span class="app-brand-text demo text-body fw-bold" style="text-transform: uppercase;">FAMILY Kos</span>
               </a>
             </div>
             <!-- /Logo -->
-            <h4 class="mb-2">Selamat datang di GION Kos! 👋</h4>
+            <h4 class="mb-2">Selamat datang di FAMILY Kos! 👋</h4>
             <p class="mb-4">Silakan masuk ke akun Anda.</p>
 
             <form id="loginForm" class="mb-3">
